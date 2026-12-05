@@ -1,3 +1,4 @@
+
 package edu.cwi;
 
 import io.javalin.http.staticfiles.Location;
@@ -26,7 +27,7 @@ public class Main {
 
                 before(ctx -> {
                     var permittedRoles = ctx.routeRoles();
-                
+
                     if (permittedRoles.isEmpty()) {
                         return;
                     }
@@ -38,14 +39,16 @@ public class Main {
                     }
                 });
 
-                // Redirect root URL (http://localhost:7070/) to your starting page
+                // Redirect root URL to the starting page
                 get("/", ctx -> ctx.redirect("/public/index.html"));
 
                 post("/login", AuthController::authenticate);
                 get("/logout", AuthController::logout);
 
                 path("/account", List.of(AppRole.CUSTOMER, AppRole.ADMIN), () -> {
-                    get(AccountController::renderAccount);
+                    get("/{id}", AccountController::renderAccountById);
+
+                    post("/{id}/transactions", transactionsController::createForAccount);
                 });
 
                 path("/transactions", () -> {

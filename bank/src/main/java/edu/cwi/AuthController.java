@@ -1,6 +1,8 @@
+
 package edu.cwi;
 
 import io.javalin.http.Context;
+import org.apache.ibatis.session.SqlSession;
 
 public class AuthController {
 
@@ -16,7 +18,19 @@ public class AuthController {
         if (user != null) {
             ctx.cookieStore().set("user-id", user.getId());
             ctx.cookieStore().set("user-role", user.getRole());
-            ctx.redirect("/account");
+
+            try (SqlSession session = MyBatisConfig.getSqlSessionFactory().openSession()) {
+
+                AccountMapper accountMapper = session.getMapper(AccountMapper.class);
+                Account account = accountMapper.findByUserId(user.getId());
+
+                if (account != null) {
+                    ctx.redirect("/account/" + account.getId());
+                } else {
+                    ctx.redirect("/public/unauthorized.html");
+                }
+            }
+
         } else {
             ctx.cookieStore().clear();
             ctx.redirect("/unauthorized.html");

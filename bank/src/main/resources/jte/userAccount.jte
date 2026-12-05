@@ -1,4 +1,5 @@
-@param edu.cwi.UserAccount account
 
-<h1>${account.name()}</h1>
-<p>Balance: ${account.formatBalance()}</p>
+@param edu.cwi.Account account
+
+<h1>${account.getAccountType()}</h1>
+<p>Balance: ${account.getBalance()}</p>
